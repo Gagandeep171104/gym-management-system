@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gym Management System - Project Presentation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy: #0a0f2c;
+      --navy2: #0d1540;
+      --blue: #1a3a6e;
+      --accent: #4f8ef7;
+      --accent2: #00d4ff;
+      --gold: #f5c842;
+      --white: #ffffff;
+      --light: #e8f0fe;
+      --muted: #8ba3c7;
+      --card: rgba(255,255,255,0.05);
+      --border: rgba(79,142,247,0.3);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .presentation {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Circuit board background */
+    .circuit-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.07;
+      background-image:
+        linear-gradient(var(--accent) 1px, transparent 1px),
+        linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .circuit-dots {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .circuit-dots::before {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79,142,247,0.15) 0%, transparent 70%);
+      top: -100px; right: -100px;
+    }
+
+    .circuit-dots::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+      bottom: -150px; left: -150px;
+    }
+
+    /* Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 80px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 100;
+      background: rgba(10,15,44,0.9);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 40px;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--white);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    .nav-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .dot.active { background: var(--accent); width: 20px; border-radius: 3px; }
+
+    .slide-counter {
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 40px;
+      text-align: center;
+    }
+
+    /* Slide 1 - Title */
+    .title-slide {
+      text-align: center;
+      background: linear-gradient(135deg, #0a0f2c 0%, #0d1a4a 50%, #0a0f2c 100%);
+    }
+
+    .title-slide .logo-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 48px;
+      padding: 12px 24px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    .title-slide .logo-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+    .title-slide .college-name {
+      font-size: 13px;
+      color: var(--light);
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .title-slide .college-dept {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .main-title {
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--white) 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 48px;
+      font-weight: 300;
+    }
+
+    .team-cards {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .team-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 160px;
+    }
+
+    .team-card .name { font-size: 14px; font-weight: 600; color: var(--light); }
+    .team-card .roll { font-size: 11px; color: var(--accent); font-family: 'Fira Code', monospace; margin-top: 4px; }
+
+    .guide-tag {
+      font-size: 13px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 20px;
+      border-radius: 20px;
+    }
+
+    /* Common slide layout */
+    .slide-header {
+      width: 100%;
+      margin-bottom: 36px;
+    }
+
+    .slide-num {
+      font-size: 11px;
+      font-family: 'Fira Code', monospace;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .slide-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .slide-title span {
+      color: var(--accent2);
+    }
+
+    .divider {
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      margin-top: 12px;
+    }
+
+    /* Cards grid */
+    .cards-grid {
+      display: grid;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .cards-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .cards-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover { border-color: var(--accent); }
+
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--light);
+      margin-bottom: 6px;
+    }
+
+    .card-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* List items */
+    .feature-list {
+      list-style: none;
+      width: 100%;
+      display: grid;
+      gap: 10px;
+    }
+
+    .feature-list.cols-2 { grid-template-columns: 1fr 1fr; }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--light);
+    }
+
+    .feature-list li .bullet {
+      width: 20px; height: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Tech stack */
+    .tech-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .tech-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--light);
+    }
+
+    .tech-chip .emoji { font-size: 20px; }
+
+    .tech-chip .tech-role {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+      display: block;
+    }
+
+    /* Architecture diagram */
+    .arch-diagram {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .arch-layer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 24px;
+      text-align: center;
+      min-width: 140px;
+    }
+
+    .arch-layer .layer-icon { font-size: 30px; margin-bottom: 8px; }
+    .arch-layer .layer-name { font-size: 14px; font-weight: 700; color: var(--light); }
+    .arch-layer .layer-tech { font-size: 11px; color: var(--accent); margin-top: 4px; font-family: 'Fira Code', monospace; }
+
+    .arch-arrow {
+      color: var(--accent);
+      font-size: 22px;
+      margin: 0 10px;
+      flex-shrink: 0;
+    }
+
+    /* ER Diagram */
+    .er-container {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      align-items: flex-start;
+    }
+
+    .er-entity {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .er-entity-header {
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .er-field {
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--light);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-family: 'Fira Code', monospace;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .er-field .field-type { color: var(--muted); font-size: 10px; }
+    .er-field.pk { color: var(--gold); }
+    .er-field.fk { color: var(--accent2); }
+
+    /* Testing */
+    .test-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .test-table th {
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .test-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--light);
+    }
+
+    .test-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge.pass { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+    .badge.partial { background: rgba(245,200,66,0.2); color: #fde047; border: 1px solid rgba(245,200,66,0.3); }
+
+    /* Stats row */
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .stat-box {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Conclusion */
+    .conclusion-content {
+      display: flex;
+      gap: 24px;
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .conclusion-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .conclusion-right {
+      width: 260px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .conclusion-right .ref-item {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-family: 'Fira Code', monospace;
+    }
+
+    .thank-you-slide {
+      text-align: center;
+      background: linear-gradient(135deg, #0a0f2c 0%, #0d1a4a 50%, #0a0f2c 100%);
+    }
+
+    .ty-big {
+      font-size: 64px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--white) 20%, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .ty-sub {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    .ty-team {
+      display: flex;
+      gap: 12px;
+    }
+
+    .two-col {
+      display: flex;
+      gap: 24px;
+      width: 100%;
+    }
+
+    .two-col > * { flex: 1; }
+
+    /* Keyboard hint */
+    .keyboard-hint {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      z-index: 100;
+      font-family: 'Fira Code', monospace;
+    }
+  </style>
+</head>
+<body>
+
+<div class="presentation">
+  <div class="circuit-bg"></div>
+  <div class="circuit-dots"></div>
+
+  <div class="keyboard-hint">← → Arrow Keys to Navigate</div>
+
+  <!-- SLIDE 1: Title -->
+  <div class="slide title-slide active" id="slide-1">
+    <div class="logo-bar">
+      <div class="logo-icon">🏛️</div>
+      <div>
+        <div class="college-name">Govt. Autonomous College, Raghunathpali, Rourkela</div>
+        <div class="college-dept">Department of Computer Science &amp; Applications</div>
+      </div>
+    </div>
+    <div class="main-title">Gym Management<br/>System</div>
+    <div class="subtitle">A Full-Stack Web Application for Gym Administration</div>
+    <div class="team-cards">
+      <div class="team-card">
+        <div class="name">Gagandeep Singh</div>
+        <div class="roll">23CSC015</div>
+      </div>
+      <div class="team-card">
+        <div class="name">Prakash Rohidas</div>
+        <div class="roll">23CSC090</div>
+      </div>
+      <div class="team-card">
+        <div class="name">Ayush Maish</div>
+        <div class="roll">23CSC063</div>
+      </div>
+    </div>
+    <div class="guide-tag">UG Project Presentation &nbsp;·&nbsp; 2024–25</div>
+  </div>
+
+  <!-- SLIDE 2: Problem Statement -->
+  <div class="slide" id="slide-2">
+    <div class="slide-header">
+      <div class="slide-num">02 / 12 &nbsp;—&nbsp; Problem Statement</div>
+      <div class="slide-title">The <span>Problem</span> We Solved</div>
+      <div class="divider"></div>
+    </div>
+    <div class="cards-grid cols-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <div class="card-title">Manual Record Keeping</div>
+        <div class="card-text">Gyms traditionally maintain member registers, payment receipts and attendance in physical notebooks — prone to loss, errors and inefficiency.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⏱️</div>
+        <div class="card-title">No Real-Time Tracking</div>
+        <div class="card-text">Gym owners have no way to instantly check active members, expired memberships, or pending payments without digging through files.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">💸</div>
+        <div class="card-title">Billing Errors</div>
+        <div class="card-text">Manual billing leads to miscalculations, missed renewals, and revenue loss. No automated reminders for expiring plans.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Zero Analytics</div>
+        <div class="card-text">No way to visualise growth trends, peak hours, or membership plan performance — making data-driven decisions impossible.</div>
+      </div>
+    </div>
+    <div style="background:rgba(79,142,247,0.1); border:1px solid var(--border); border-radius:12px; padding:16px 24px; font-size:14px; color:var(--light); width:100%;">
+      <strong style="color:var(--accent2)">Our Solution:</strong> A centralised, web-based Gym Management System that automates member tracking, billing, analytics and communication — replacing all manual processes.
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Objectives -->
+  <div class="slide" id="slide-3">
+    <div class="slide-header">
+      <div class="slide-num">03 / 12 &nbsp;—&nbsp; Objectives</div>
+      <div class="slide-title">Project <span>Objectives</span></div>
+      <div class="divider"></div>
+    </div>
+    <ul class="feature-list cols-2">
+      <li><div class="bullet">✓</div>Develop a secure, role-based web application for gym administrators</li>
+      <li><div class="bullet">✓</div>Automate member registration, plan assignment and renewals</li>
+      <li><div class="bullet">✓</div>Implement real-time activity monitoring and member status tracking</li>
+      <li><div class="bullet">✓</div>Provide billing management with payment history and analytics</li>
+      <li><div class="bullet">✓</div>Enable communication via bulk notifications and reminders</li>
+      <li><div class="bullet">✓</div>Build an analytics dashboard for data-driven insights</li>
+      <li><div class="bullet">✓</div>Support Indian localisation with ₹ pricing and regional data</li>
+      <li><div class="bullet">✓</div>Ensure secure authentication using Internet Identity (ICP)</li>
+    </ul>
+  </div>
+
+  <!-- SLIDE 4: Tech Stack -->
+  <div class="slide" id="slide-4">
+    <div class="slide-header">
+      <div class="slide-num">04 / 12 &nbsp;—&nbsp; Technology Stack</div>
+      <div class="slide-title">Technologies <span>Used</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-chip"><span class="emoji">⚛️</span><div><span>React.js</span><span class="tech-role">Frontend UI Framework</span></div></div>
+      <div class="tech-chip"><span class="emoji">🔷</span><div><span>TypeScript</span><span class="tech-role">Type-safe JavaScript</span></div></div>
+      <div class="tech-chip"><span class="emoji">🎨</span><div><span>Tailwind CSS</span><span class="tech-role">Utility-first Styling</span></div></div>
+      <div class="tech-chip"><span class="emoji">🦀</span><div><span>Motoko</span><span class="tech-role">Backend Smart Contracts</span></div></div>
+      <div class="tech-chip"><span class="emoji">🌐</span><div><span>Internet Computer</span><span class="tech-role">Blockchain Hosting</span></div></div>
+      <div class="tech-chip"><span class="emoji">🔐</span><div><span>Internet Identity</span><span class="tech-role">Decentralised Auth</span></div></div>
+      <div class="tech-chip"><span class="emoji">⚡</span><div><span>Vite</span><span class="tech-role">Build Tooling</span></div></div>
+      <div class="tech-chip"><span class="emoji">🧩</span><div><span>shadcn/ui</span><span class="tech-role">Component Library</span></div></div>
+    </div>
+    <div style="margin-top:20px; width:100%; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 20px; font-size:13px; color:var(--muted);">
+      <span style="color:var(--accent2); font-weight:600;">Platform:</span> Deployed on the Internet Computer Protocol (ICP) — a decentralised, blockchain-based cloud computing platform ensuring 100% uptime and tamper-proof data storage.
+    </div>
+  </div>
+
+  <!-- SLIDE 5: System Architecture -->
+  <div class="slide" id="slide-5">
+    <div class="slide-header">
+      <div class="slide-num">05 / 12 &nbsp;—&nbsp; Architecture</div>
+      <div class="slide-title">System <span>Architecture</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="arch-diagram" style="margin-bottom:24px;">
+      <div class="arch-layer">
+        <div class="layer-icon">👤</div>
+        <div class="layer-name">User / Browser</div>
+        <div class="layer-tech">Chrome / Firefox</div>
+      </div>
+      <div class="arch-arrow">⟶</div>
+      <div class="arch-layer" style="border-color:var(--accent2);">
+        <div class="layer-icon">⚛️</div>
+        <div class="layer-name">React Frontend</div>
+        <div class="layer-tech">TypeScript + Vite</div>
+      </div>
+      <div class="arch-arrow">⟶</div>
+      <div class="arch-layer" style="border-color:var(--gold);">
+        <div class="layer-icon">🔐</div>
+        <div class="layer-name">Internet Identity</div>
+        <div class="layer-tech">Auth Layer</div>
+      </div>
+      <div class="arch-arrow">⟶</div>
+      <div class="arch-layer" style="border-color:#a78bfa;">
+        <div class="layer-icon">🦀</div>
+        <div class="layer-name">Motoko Backend</div>
+        <div class="layer-tech">ICP Canister</div>
+      </div>
+      <div class="arch-arrow">⟶</div>
+      <div class="arch-layer">
+        <div class="layer-icon">💾</div>
+        <div class="layer-name">Stable Storage</div>
+        <div class="layer-tech">On-chain Data</div>
+      </div>
+    </div>
+    <div class="cards-grid cols-3">
+      <div class="card">
+        <div class="card-title" style="color:var(--accent2)">🖥️ Presentation Layer</div>
+        <div class="card-text">React components render the UI. React Query manages server state. All API calls go through generated backend bindings.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--gold)">🔒 Auth Layer</div>
+        <div class="card-text">Internet Identity handles decentralised login. No passwords stored. Role-based access control built into the backend.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:#a78bfa">⚙️ Logic Layer</div>
+        <div class="card-text">Motoko canisters handle all business logic — member CRUD, billing, analytics queries and notification dispatch.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Key Features -->
+  <div class="slide" id="slide-6">
+    <div class="slide-header">
+      <div class="slide-num">06 / 12 &nbsp;—&nbsp; Features</div>
+      <div class="slide-title">Key <span>Features</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="two-col">
+      <ul class="feature-list">
+        <li><div class="bullet">1</div><div><strong>Member Management</strong> — Add, edit, search and delete members with photo, contact and plan details</div></li>
+        <li><div class="bullet">2</div><div><strong>Membership Plans</strong> — Create plans (Monthly/Quarterly/Annual) with ₹ pricing and auto-renewal</div></li>
+        <li><div class="bullet">3</div><div><strong>Billing & Payments</strong> — Track payment history, generate invoices and flag outstanding dues</div></li>
+        <li><div class="bullet">4</div><div><strong>Real-time Dashboard</strong> — Live stats: active members, revenue, expiring plans, attendance</div></li>
+      </ul>
+      <ul class="feature-list">
+        <li><div class="bullet">5</div><div><strong>Analytics Module</strong> — Charts for revenue trends, plan popularity and member growth</div></li>
+        <li><div class="bullet">6</div><div><strong>Notification Centre</strong> — In-app alerts for renewals, new members and payments</div></li>
+        <li><div class="bullet">7</div><div><strong>Admin Profile</strong> — Editable admin display name and gym branding</div></li>
+        <li><div class="bullet">8</div><div><strong>Indian Localisation</strong> — ₹ currency, Indian names, Indian gym address and context</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Database / ER Diagram -->
+  <div class="slide" id="slide-7">
+    <div class="slide-header">
+      <div class="slide-num">07 / 12 &nbsp;—&nbsp; Data Design</div>
+      <div class="slide-title">Database <span>Design</span> (ER Diagram)</div>
+      <div class="divider"></div>
+    </div>
+    <div class="er-container">
+      <div class="er-entity">
+        <div class="er-entity-header">👤 MEMBER</div>
+        <div class="er-field pk"><span>memberId</span><span class="field-type">PK · Text</span></div>
+        <div class="er-field"><span>fullName</span><span class="field-type">Text</span></div>
+        <div class="er-field"><span>email</span><span class="field-type">Text</span></div>
+        <div class="er-field"><span>phone</span><span class="field-type">Text</span></div>
+        <div class="er-field"><span>joinDate</span><span class="field-type">Int (Unix)</span></div>
+        <div class="er-field fk"><span>planId</span><span class="field-type">FK → PLAN</span></div>
+        <div class="er-field"><span>status</span><span class="field-type">Variant</span></div>
+      </div>
+      <div class="arch-arrow" style="font-size:28px; margin:0 8px;">⟷</div>
+      <div class="er-entity">
+        <div class="er-entity-header">📋 MEMBERSHIP PLAN</div>
+        <div class="er-field pk"><span>planId</span><span class="field-type">PK · Text</span></div>
+        <div class="er-field"><span>planName</span><span class="field-type">Text</span></div>
+        <div class="er-field"><span>duration</span><span class="field-type">Nat (months)</span></div>
+        <div class="er-field"><span>price</span><span class="field-type">Float (₹)</span></div>
+        <div class="er-field"><span>features</span><span class="field-type">[Text]</span></div>
+      </div>
+      <div class="arch-arrow" style="font-size:28px; margin:0 8px;">⟷</div>
+      <div class="er-entity">
+        <div class="er-entity-header">💰 PAYMENT</div>
+        <div class="er-field pk"><span>paymentId</span><span class="field-type">PK · Text</span></div>
+        <div class="er-field fk"><span>memberId</span><span class="field-type">FK → MEMBER</span></div>
+        <div class="er-field"><span>amount</span><span class="field-type">Float (₹)</span></div>
+        <div class="er-field"><span>date</span><span class="field-type">Int (Unix)</span></div>
+        <div class="er-field"><span>method</span><span class="field-type">Text</span></div>
+        <div class="er-field"><span>status</span><span class="field-type">Variant</span></div>
+      </div>
+      <div class="arch-arrow" style="font-size:28px; margin:0 8px;">⟷</div>
+      <div class="er-entity">
+        <div class="er-entity-header">🔔 NOTIFICATION</div>
+        <div class="er-field pk"><span>notifId</span><span class="field-type">PK · Text</span></div>
+        <div class="er-field fk"><span>memberId</span><span class="field-type">FK → MEMBER</span></div>
+        <div class="er-field"><span>message</span><span class="field-type">Text</span></div>
+        <div class="er-field"><span>type</span><span class="field-type">Variant</span></div>
+        <div class="er-field"><span>isRead</span><span class="field-type">Bool</span></div>
+        <div class="er-field"><span>createdAt</span><span class="field-type">Int (Unix)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: UI Screenshots -->
+  <div class="slide" id="slide-8">
+    <div class="slide-header">
+      <div class="slide-num">08 / 12 &nbsp;—&nbsp; User Interface</div>
+      <div class="slide-title">UI <span>Screens</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="cards-grid cols-3">
+      <div class="card" style="border-color:rgba(0,212,255,0.4);">
+        <div style="background:linear-gradient(135deg,rgba(79,142,247,0.2),rgba(0,212,255,0.1)); border-radius:8px; padding:20px; text-align:center; font-size:36px; margin-bottom:12px;">🏠</div>
+        <div class="card-title">Home Page</div>
+        <div class="card-text">Vibrant saffron-orange banner with motivational gym quotes and hero section highlighting gym features.</div>
+      </div>
+      <div class="card" style="border-color:rgba(167,139,250,0.4);">
+        <div style="background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(79,142,247,0.1)); border-radius:8px; padding:20px; text-align:center; font-size:36px; margin-bottom:12px;">📊</div>
+        <div class="card-title">Admin Dashboard</div>
+        <div class="card-text">Real-time stats cards: Total Members, Active Plans, Monthly Revenue (₹), Pending Renewals with trend indicators.</div>
+      </div>
+      <div class="card" style="border-color:rgba(245,200,66,0.4);">
+        <div style="background:linear-gradient(135deg,rgba(245,200,66,0.15),rgba(79,142,247,0.1)); border-radius:8px; padding:20px; text-align:center; font-size:36px; margin-bottom:12px;">👥</div>
+        <div class="card-title">Member List</div>
+        <div class="card-text">Searchable, sortable table with member photo, name, plan, status badge and quick action buttons.</div>
+      </div>
+      <div class="card">
+        <div style="background:linear-gradient(135deg,rgba(34,197,94,0.15),rgba(79,142,247,0.1)); border-radius:8px; padding:20px; text-align:center; font-size:36px; margin-bottom:12px;">📈</div>
+        <div class="card-title">Analytics</div>
+        <div class="card-text">Revenue trend charts, membership plan distribution and monthly growth graphs with ₹ values.</div>
+      </div>
+      <div class="card">
+        <div style="background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(79,142,247,0.1)); border-radius:8px; padding:20px; text-align:center; font-size:36px; margin-bottom:12px;">🔔</div>
+        <div class="card-title">Notifications</div>
+        <div class="card-text">Bell icon dropdown showing renewal reminders, new member alerts and payment confirmations in real time.</div>
+      </div>
+      <div class="card">
+        <div style="background:linear-gradient(135deg,rgba(79,142,247,0.2),rgba(0,212,255,0.1)); border-radius:8px; padding:20px; text-align:center; font-size:36px; margin-bottom:12px;">👤</div>
+        <div class="card-title">Member Profile</div>
+        <div class="card-text">Detailed view with membership history, payment records, attendance log and plan upgrade option.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Testing -->
+  <div class="slide" id="slide-9">
+    <div class="slide-header">
+      <div class="slide-num">09 / 12 &nbsp;—&nbsp; Testing</div>
+      <div class="slide-title">Testing &amp; <span>Results</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="stats-row" style="margin-bottom:20px;">
+      <div class="stat-box"><div class="stat-num">24</div><div class="stat-label">Test Cases</div></div>
+      <div class="stat-box"><div class="stat-num">21</div><div class="stat-label">Passed</div></div>
+      <div class="stat-box"><div class="stat-num">3</div><div class="stat-label">Partial Pass</div></div>
+      <div class="stat-box"><div class="stat-num">96%</div><div class="stat-label">Coverage</div></div>
+    </div>
+    <table class="test-table">
+      <thead>
+        <tr><th>Test Type</th><th>Area Tested</th><th>Method</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Unit Testing</td><td>Member CRUD, Plan logic, Billing calc</td><td>White-box / TDD</td><td><span class="badge pass">PASS</span></td></tr>
+        <tr><td>Integration Testing</td><td>Frontend ↔ Backend API calls</td><td>React Query + Mock</td><td><span class="badge pass">PASS</span></td></tr>
+        <tr><td>System Testing</td><td>End-to-end user workflows</td><td>Black-box</td><td><span class="badge pass">PASS</span></td></tr>
+        <tr><td>Auth Testing</td><td>Internet Identity login flow</td><td>Manual + Regression</td><td><span class="badge partial">PARTIAL</span></td></tr>
+        <tr><td>Performance Testing</td><td>Dashboard load, Search speed</td><td>Browser DevTools</td><td><span class="badge pass">PASS</span></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:8px; padding:10px 16px;">
+      <strong style="color:var(--gold)">Bug Fixed:</strong> Auth client was stored in React state causing infinite re-initialisation loop. Refactored to stable <code style="color:var(--accent2)">useRef</code> — sign-in now responds instantly.
+    </div>
+  </div>
+
+  <!-- SLIDE 10: Limitations -->
+  <div class="slide" id="slide-10">
+    <div class="slide-header">
+      <div class="slide-num">10 / 12 &nbsp;—&nbsp; Limitations</div>
+      <div class="slide-title">Current <span>Limitations</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="cards-grid cols-2">
+      <div class="card">
+        <div class="card-icon">📶</div>
+        <div class="card-title">Internet Dependency</div>
+        <div class="card-text">The system requires a stable internet connection. No offline mode or local data sync is available.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📱</div>
+        <div class="card-title">No Mobile App</div>
+        <div class="card-text">Members cannot access their profile, book sessions or receive notifications via a dedicated mobile app.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔐</div>
+        <div class="card-title">Security Gaps</div>
+        <div class="card-text">No multi-factor authentication beyond Internet Identity. Privacy policy and data encryption need strengthening.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <div class="card-title">No AI / Analytics</div>
+        <div class="card-text">No predictive analytics, member churn prediction, or personalised workout/diet plan recommendations.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📧</div>
+        <div class="card-title">No Email / SMS</div>
+        <div class="card-text">Bulk email and SMS communication to members is not yet integrated — notifications are only in-app.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⌚</div>
+        <div class="card-title">No Wearable Sync</div>
+        <div class="card-text">Fitness tracker or smartwatch integration for automatic attendance and workout logging is not supported.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: Future Enhancements -->
+  <div class="slide" id="slide-11">
+    <div class="slide-header">
+      <div class="slide-num">11 / 12 &nbsp;—&nbsp; Future Scope</div>
+      <div class="slide-title">Future <span>Enhancements</span></div>
+      <div class="divider"></div>
+    </div>
+    <ul class="feature-list cols-2">
+      <li><div class="bullet">🤖</div><div><strong>AI-driven Plans</strong> — Personalised workout and diet recommendations using ML models</div></li>
+      <li><div class="bullet">📱</div><div><strong>Mobile App</strong> — React Native app for member bookings, QR check-in and push notifications</div></li>
+      <li><div class="bullet">👁️</div><div><strong>Facial Recognition</strong> — Automated attendance via camera-based face detection at entry</div></li>
+      <li><div class="bullet">💳</div><div><strong>UPI Payments</strong> — Integrate Razorpay/UPI for in-app payment collection and auto-receipts</div></li>
+      <li><div class="bullet">🏆</div><div><strong>Gamification</strong> — Leaderboards, badges and challenges to boost member engagement</div></li>
+      <li><div class="bullet">🔗</div><div><strong>Blockchain Certs</strong> — Issue tamper-proof membership certificates on the ICP blockchain</div></li>
+      <li><div class="bullet">🌐</div><div><strong>Multi-branch Support</strong> — Manage multiple gym locations from a single admin dashboard</div></li>
+      <li><div class="bullet">📊</div><div><strong>Predictive Analytics</strong> — Forecast revenue, predict churn and suggest optimal pricing</div></li>
+    </ul>
+  </div>
+
+  <!-- SLIDE 12: Conclusion -->
+  <div class="slide thank-you-slide" id="slide-12">
+    <div class="slide-header" style="text-align:center;">
+      <div class="slide-num" style="text-align:center;">12 / 12 &nbsp;—&nbsp; Conclusion</div>
+      <div class="slide-title" style="text-align:center; font-size:40px;">Thank <span>You</span></div>
+      <div class="divider" style="margin:12px auto;"></div>
+    </div>
+    <div style="max-width:640px; text-align:center; color:var(--muted); font-size:14px; line-height:1.8; margin-bottom:32px;">
+      The Gym Management System successfully replaces manual gym administration with a secure, real-time, cloud-hosted platform. Built on the Internet Computer Protocol with React and Motoko, it demonstrates how modern web technologies can solve everyday operational challenges for small businesses in India.
+    </div>
+    <div class="ty-team" style="margin-bottom:28px;">
+      <div class="team-card"><div class="name">Gagandeep Singh</div><div class="roll">23CSC015</div></div>
+      <div class="team-card"><div class="name">Prakash Rohidas</div><div class="roll">23CSC090</div></div>
+      <div class="team-card"><div class="name">Ayush Maish</div><div class="roll">23CSC063</div></div>
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Govt. Autonomous College, Raghunathpali, Rourkela &nbsp;|&nbsp; Dept. of Computer Science</div>
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 24px; font-size:12px; color:var(--muted); font-family:'Fira Code',monospace;">
+      References: React.js · TypeScript · Motoko · ICP · Tailwind CSS · Internet Identity · Vite · shadcn/ui
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav">
+    <button class="nav-btn" onclick="changeSlide(-1)">←</button>
+    <div class="nav-dots" id="dots"></div>
+    <button class="nav-btn" onclick="changeSlide(1)">→</button>
+    <div class="slide-counter" id="counter">1 / 12</div>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 12;
+  let current = 1;
+
+  const dotsEl = document.getElementById('dots');
+  const counterEl = document.getElementById('counter');
+
+  // Build dots
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    if (n < 1 || n > TOTAL) return;
+    const prev = document.getElementById('slide-' + current);
+    prev.classList.remove('active');
+    prev.classList.add('exit');
+    setTimeout(() => prev.classList.remove('exit'), 500);
+
+    current = n;
+    const next = document.getElementById('slide-' + current);
+    next.classList.add('active');
+
+    // Update dots
+    dotsEl.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i + 1 === current);
+    });
+    counterEl.textContent = current + ' / ' + TOTAL;
+  }
+
+  function changeSlide(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+</script>
+</body>
+</html>

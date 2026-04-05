@@ -69,7 +69,9 @@ function assertProviderPresent(
   context: ProviderValue | undefined,
 ): asserts context is ProviderValue {
   if (!context) {
-    throw new Error("InternetIdentityProvider is not present.");
+    throw new Error(
+      "InternetIdentityProvider is not present. Wrap your component tree with it.",
+    );
   }
 }
 
@@ -86,10 +88,12 @@ export function InternetIdentityProvider({
   children: ReactNode;
   createOptions?: AuthClientCreateOptions;
 }>) {
-  // Use a ref so updating the client never re-triggers the init effect
   const authClientRef = useRef<AuthClient | null>(null);
-  // Capture createOptions in a ref too so the effect stays mount-only
+  const initializedRef = useRef(false);
+  // Store createOptions in a ref so the init effect can read it without depending on it
   const createOptionsRef = useRef(createOptions);
+  createOptionsRef.current = createOptions;
+
   const [identity, setIdentity] = useState<Identity | undefined>(undefined);
   const [loginStatus, setStatus] = useState<Status>("initializing");
   const [loginError, setError] = useState<Error | undefined>(undefined);
@@ -99,44 +103,14 @@ export function InternetIdentityProvider({
     setError(new Error(message));
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        setStatus("initializing");
-        const client = await createAuthClient(createOptionsRef.current);
-        if (cancelled) return;
-        authClientRef.current = client;
-        const isAuthenticated = await client.isAuthenticated();
-        if (cancelled) return;
-        if (isAuthenticated) {
-          setIdentity(client.getIdentity());
-        }
-      } catch (unknownError) {
-        if (!cancelled) {
-          setStatus("loginError");
-          setError(
-            unknownError instanceof Error
-              ? unknownError
-              : new Error("Initialization failed"),
-          );
-        }
-      } finally {
-        if (!cancelled) setStatus("idle");
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const handleLoginSuccess = useCallback(() => {
     const client = authClientRef.current;
-    if (!client) {
-      setErrorMessage("Identity not found after login");
+    const latestIdentity = client?.getIdentity();
+    if (!latestIdentity) {
+      setErrorMessage("Identity not found after successful login");
       return;
     }
-    setIdentity(client.getIdentity());
+    setIdentity(latestIdentity);
     setStatus("success");
   }, [setErrorMessage]);
 
@@ -150,7 +124,9 @@ export function InternetIdentityProvider({
   const login = useCallback(() => {
     const client = authClientRef.current;
     if (!client) {
-      setErrorMessage("AuthClient not ready. Please wait and try again.");
+      setErrorMessage(
+        "AuthClient is not initialized yet. Please try again in a moment.",
+      );
       return;
     }
 
@@ -160,8 +136,7 @@ export function InternetIdentityProvider({
       currentIdentity instanceof DelegationIdentity &&
       isDelegationValid(currentIdentity.getDelegation())
     ) {
-      setIdentity(currentIdentity);
-      setStatus("success");
+      setErrorMessage("User is already authenticated");
       return;
     }
 
@@ -182,10 +157,12 @@ export function InternetIdentityProvider({
       setErrorMessage("Auth client not initialized");
       return;
     }
+
     void client
       .logout()
       .then(() => {
         authClientRef.current = null;
+        initializedRef.current = false;
         setIdentity(undefined);
         setStatus("idle");
         setError(undefined);
@@ -199,6 +176,34 @@ export function InternetIdentityProvider({
         );
       });
   }, [setErrorMessage]);
+
+  // Run once on mount. createOptionsRef is used instead of createOptions
+  // to avoid re-running this effect (which would cause an infinite init loop).
+  useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+
+    void (async () => {
+      try {
+        setStatus("initializing");
+        const client = await createAuthClient(createOptionsRef.current);
+        authClientRef.current = client;
+        const isAuthenticated = await client.isAuthenticated();
+        if (isAuthenticated) {
+          setIdentity(client.getIdentity());
+        }
+      } catch (unknownError) {
+        setStatus("loginError");
+        setError(
+          unknownError instanceof Error
+            ? unknownError
+            : new Error("Initialization failed"),
+        );
+      } finally {
+        setStatus("idle");
+      }
+    })();
+  }, []);
 
   const value = useMemo<ProviderValue>(
     () => ({

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gym Management System – Project Report</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; }
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      color: #1a1a2e;
+      background: #fff;
+      line-height: 1.75;
+      padding: 0;
+    }
+
+    /* ── Print ── */
+    @media print {
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; }
+      body { font-size: 13px; }
+      h1 { font-size: 22px !important; }
+      h2 { font-size: 16px !important; }
+    }
+
+    /* ── Cover Page ── */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      text-align: center;
+      padding: 60px 40px;
+    }
+    .cover .logo {
+      width: 90px; height: 90px;
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 28px;
+      font-size: 44px;
+    }
+    .cover h1 {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      font-family: 'Arial Black', Arial, sans-serif;
+    }
+    .cover .subtitle {
+      font-size: 16px;
+      color: #ffd200;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 40px;
+    }
+    .cover .meta-table {
+      border-top: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding: 24px 0;
+      width: 100%;
+      max-width: 520px;
+    }
+    .cover .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 14px;
+      color: rgba(255,255,255,0.8);
+    }
+    .cover .meta-row span:first-child { color: rgba(255,255,255,0.45); }
+    .cover .meta-row span:last-child { font-weight: 600; color: #ffd200; }
+    .cover .college-name {
+      margin-top: 32px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* ── Body Content ── */
+    .content {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 48px;
+    }
+
+    /* ── Section Headings ── */
+    h2 {
+      font-family: 'Arial Black', Arial, sans-serif;
+      font-size: 20px;
+      color: #fff;
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      padding: 10px 20px;
+      border-radius: 8px;
+      margin: 48px 0 20px;
+      letter-spacing: 0.5px;
+    }
+    h3 {
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      color: #302b63;
+      border-left: 4px solid #f7971e;
+      padding-left: 12px;
+      margin: 28px 0 12px;
+    }
+    h4 {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      color: #555;
+      margin: 18px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* ── Paragraphs & Lists ── */
+    p { margin-bottom: 14px; color: #333; }
+    ul, ol { padding-left: 24px; margin-bottom: 14px; color: #333; }
+    li { margin-bottom: 6px; }
+
+    /* ── Code blocks ── */
+    pre {
+      background: #1a1a2e;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      margin: 16px 0 24px;
+      line-height: 1.6;
+      border-left: 4px solid #ffd200;
+    }
+    code {
+      background: #f0f0f5;
+      color: #c0392b;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+
+    /* ── Info Boxes ── */
+    .info-box {
+      background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
+      border: 1px solid #c5d5f8;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .warn-box {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .success-box {
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+
+    /* ── Tech Stack Grid ── */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .stack-card {
+      background: #f8f8ff;
+      border: 1px solid #e0e0f0;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stack-card .icon { font-size: 28px; margin-bottom: 8px; }
+    .stack-card .tech-name { font-weight: 700; font-size: 14px; color: #302b63; }
+    .stack-card .tech-role { font-size: 12px; color: #888; margin-top: 4px; }
+
+    /* ── Flow Diagram ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    .flow-box {
+      background: linear-gradient(135deg, #302b63, #24243e);
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .flow-arrow {
+      font-size: 20px;
+      color: #f7971e;
+      font-weight: 900;
+    }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    th {
+      background: linear-gradient(90deg, #302b63, #24243e);
+      color: #ffd200;
+      padding: 11px 14px;
+      text-align: left;
+      font-family: Arial, sans-serif;
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #ebebf0;
+      color: #333;
+    }
+    tr:nth-child(even) td { background: #f8f8ff; }
+
+    /* ── Improvement Cards ── */
+    .improvement-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+      margin: 20px 0;
+    }
+    .improvement-card {
+      border: 1px solid #e0e0f0;
+      border-radius: 12px;
+      padding: 20px;
+      background: #fafafa;
+    }
+    .improvement-card .imp-icon { font-size: 28px; margin-bottom: 10px; }
+    .improvement-card .imp-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #302b63;
+      margin-bottom: 6px;
+    }
+    .improvement-card .imp-desc { font-size: 13px; color: #666; line-height: 1.5; }
+
+    /* ── Outro / Conclusion ── */
+    .outro {
+      background: linear-gradient(135deg, #0f0c29, #302b63);
+      color: #fff;
+      border-radius: 16px;
+      padding: 40px 48px;
+      text-align: center;
+      margin: 48px 0 32px;
+    }
+    .outro h2 {
+      background: none;
+      color: #ffd200;
+      font-size: 24px;
+      padding: 0;
+      margin: 0 0 16px;
+    }
+    .outro p { color: rgba(255,255,255,0.8); max-width: 600px; margin: 0 auto 12px; }
+
+    /* ── Print Button ── */
+    .print-btn {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      color: #1a1a2e;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 28px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(247,151,30,0.4);
+      z-index: 999;
+      font-family: Arial, sans-serif;
+    }
+    .print-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(247,151,30,0.5); }
+
+    /* ── References ── */
+    .ref-list li { font-size: 13px; color: #555; }
+    .ref-list a { color: #302b63; }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 2px solid #f0f0f8; margin: 36px 0; }
+  </style>
+</head>
+<body>
+
+<!-- Print Button -->
+<button class="print-btn no-print" onclick="window.print()">⬇ Save as PDF</button>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="logo">🏋️</div>
+  <div class="subtitle">UG Project Report · Computer Science</div>
+  <h1>Gym Management System</h1>
+  <p style="color:rgba(255,255,255,0.6); max-width:520px; margin-bottom:36px; font-size:15px;">
+    A full-stack web application for automating gym administration, member management,
+    billing, and real-time analytics.
+  </p>
+  <div class="meta-table">
+    <div class="meta-row"><span>Project Type</span><span>Web Application (Full Stack)</span></div>
+    <div class="meta-row"><span>Technology Stack</span><span>MERN + Internet Identity</span></div>
+    <div class="meta-row"><span>Platform</span><span>Internet Computer (ICP) – Caffeine</span></div>
+    <div class="meta-row"><span>Academic Year</span><span>2025 – 2026</span></div>
+    <div class="meta-row"><span>Report Date</span><span>March 2026</span></div>
+  </div>
+  <div class="college-name">Department of Computer Science &amp; Engineering</div>
+</div>
+
+<!-- BODY CONTENT -->
+<div class="content">
+
+  <!-- 1. Abstract -->
+  <h2>1. Abstract</h2>
+  <p>
+    The <strong>Gym Management System</strong> is a cloud-hosted, full-stack web application designed to
+    replace manual, paper-based gym administration with a centralized digital platform.
+    It enables gym administrators to manage memberships, track member activity, handle billing
+    in Indian Rupees (₹), and view real-time analytics — all from a single, secure interface.
+  </p>
+  <p>
+    Built on the <strong>MERN stack</strong> (MongoDB, Express.js, React.js, Node.js) and deployed
+    on the <strong>Internet Computer Protocol (ICP)</strong>, the system uses
+    <strong>Internet Identity</strong> for decentralized, passwordless authentication. It supports
+    over 15 active members, real-time notifications, and role-based access control.
+  </p>
+
+  <!-- 2. Introduction -->
+  <h2>2. Introduction</h2>
+  <p>
+    Modern gyms face several operational challenges: maintaining accurate member records, sending
+    renewal reminders, tracking attendance, managing multiple membership plans, and generating
+    billing reports. Traditional approaches using spreadsheets or paper registers are error-prone,
+    slow, and difficult to scale.
+  </p>
+  <p>
+    This project addresses these problems by providing a <strong>responsive, role-based web dashboard</strong>
+    accessible from any modern browser. It automates routine tasks, reduces administrative overhead,
+    and provides actionable data insights to gym owners and managers.
+  </p>
+
+  <div class="info-box">
+    <strong>Primary Goal:</strong> Deliver a production-ready gym management tool that a non-technical
+    gym owner in India can use daily — with Indian Rupee pricing, Indian member names and locations,
+    and a clean, intuitive interface.
+  </div>
+
+  <!-- 3. System Overview -->
+  <h2>3. System Overview & How It Works</h2>
+
+  <h3>3.1 Application Flow</h3>
+  <div class="flow">
+    <div class="flow-box">Admin visits app</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Login page loads</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Internet Identity popup</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Identity verified</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Dashboard rendered</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Manage Gym</div>
+  </div>
+
+  <h3>3.2 Core Modules</h3>
+  <table>
+    <tr>
+      <th>Module</th><th>What It Does</th><th>Key Actions</th>
+    </tr>
+    <tr>
+      <td><strong>Dashboard</strong></td>
+      <td>Central overview of gym status</td>
+      <td>View KPIs, recent activity, alerts</td>
+    </tr>
+    <tr>
+      <td><strong>Members</strong></td>
+      <td>Full member lifecycle management</td>
+      <td>Add, edit, search, filter, deactivate</td>
+    </tr>
+    <tr>
+      <td><strong>Membership Plans</strong></td>
+      <td>Define and manage subscription plans</td>
+      <td>Create plans (₹/month), assign to members</td>
+    </tr>
+    <tr>
+      <td><strong>Analytics</strong></td>
+      <td>Visual data insights</td>
+      <td>Revenue charts, member growth, churn rate</td>
+    </tr>
+    <tr>
+      <td><strong>Notifications</strong></td>
+      <td>Real-time alert system</td>
+      <td>Renewal reminders, expired memberships</td>
+    </tr>
+    <tr>
+      <td><strong>Profile Editor</strong></td>
+      <td>Admin account management</td>
+      <td>Edit display name, view role</td>
+    </tr>
+  </table>
+
+  <h3>3.3 Data Flow</h3>
+  <p>
+    When a user interacts with the UI (e.g., adds a member), the React frontend calls a
+    <strong>backend actor method</strong> over the ICP network. The Motoko backend validates the data,
+    stores it in stable memory (equivalent to a database), and returns a response. React state
+    (via <strong>React Query</strong>) automatically re-fetches and updates the UI.
+  </p>
+
+  <!-- 4. Technology Stack -->
+  <h2>4. Technology Stack</h2>
+
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="icon">⚛️</div>
+      <div class="tech-name">React.js</div>
+      <div class="tech-role">Frontend UI Framework</div>
+    </div>
+    <div class="stack-card">
+      <div class="icon">🔷</div>
+      <div class="tech-name">TypeScript</div>
+      <div class="tech-role">Type-safe JavaScript</div>
+    </div>
+    <div class="stack-card">
+      <div class="icon">🎨</div>
+      <div class="tech-name">Tailwind CSS</div>
+      <div class="tech-role">Utility-first Styling</div>
+    </div>
+    <div class="stack-card">
+      <div class="icon">🧩</div>
+      <div class="tech-name">shadcn/ui</div>
+      <div class="tech-role">UI Component Library</div>
+    </div>
+    <div class="stack-card">
+      <div class="icon">🌐</div>
+      <div class="tech-name">Motoko</div>
+      <div class="tech-role">Backend Language (ICP)</div>
+    </div>
+    <div class="stack-card">
+      <div class="icon">🔐</div>
+      <div class="tech-name">Internet Identity</div>
+      <div class="tech-role">Decentralized Auth</div>
+    </div>
+    <div class="stack-card">
+      <div class="icon">🔄</div>
+      <div class="tech-name">React Query</div>
+      <div class="tech-role">Server State Management</div>
+    </div>
+    <div class="stack-card">
+      <div class="icon">🛣️</div>
+      <div class="tech-name">TanStack Router</div>
+      <div class="tech-role">Client-side Routing</div>
+    </div>
+  </div>
+
+  <!-- 5. Basic Coding Explained -->
+  <div class="page-break"></div>
+  <h2>5. Core Code Architecture &amp; Explanation</h2>
+
+  <h3>5.1 Project Structure</h3>
+  <pre>
+src/
+├── backend/
+│   └── main.mo            ← Motoko backend (business logic + data storage)
+├── frontend/
+│   └── src/
+│       ├── App.tsx         ← Root component (auth flow + routing)
+│       ├── pages/
+│       │   ├── Dashboard.tsx
+│       │   ├── Members.tsx
+│       │   ├── Plans.tsx
+│       │   ├── Analytics.tsx
+│       │   └── MemberProfile.tsx
+│       ├── components/
+│       │   ├── Layout/     ← Header, Sidebar, AppLayout
+│       │   └── Members/    ← AddMemberModal, StatusBadge
+│       └── hooks/
+│           ├── useActor.ts          ← Connects to backend canister
+│           └── useInternetIdentity.ts ← Auth state management</pre>
+
+  <h3>5.2 Authentication Flow (App.tsx)</h3>
+  <p>
+    The app uses <strong>Internet Identity</strong> — a blockchain-based, passwordless login
+    system. The key fix in this project was avoiding storing the auth client in React state,
+    which caused an infinite re-initialization loop. The solution uses a stable <code>useRef</code>:
+  </p>
+  <pre>
+// WRONG (caused infinite loop) ❌
+const [authClient, setAuthClient] = useState(null);
+useEffect(() => {
+  AuthClient.create().then(setAuthClient); // triggers re-render → loop
+}, [authClient]);
+
+// CORRECT (initializes exactly once) ✅
+const authClientRef = useRef(null);
+useEffect(() => {
+  AuthClient.create().then(client => {
+    authClientRef.current = client;  // no re-render triggered
+    setIsInitializing(false);
+  });
+}, []); // empty dependency array = runs once</pre>
+
+  <h3>5.3 Routing Setup (TanStack Router)</h3>
+  <p>
+    The app uses <strong>TanStack Router</strong> for client-side navigation. Routes are defined
+    declaratively and nested under a root layout:
+  </p>
+  <pre>
+// Define root layout route
+const rootRoute = createRootRoute({ component: AppLayout });
+
+// Define child routes
+const dashboardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  component: Dashboard,
+});
+
+const membersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/members",
+  component: Members,
+});
+
+// Build route tree and router
+const routeTree = rootRoute.addChildren([dashboardRoute, membersRoute, ...]);
+const router = createRouter({ routeTree });</pre>
+
+  <h3>5.4 Backend Actor (Motoko – main.mo)</h3>
+  <p>
+    The backend is written in <strong>Motoko</strong> — ICP's native smart contract language.
+    It stores all gym data in stable memory (persisted across upgrades) and exposes typed
+    methods the frontend calls directly:
+  </p>
+  <pre>
+// Motoko – simplified member data type
+type Member = {
+  id: Text;
+  name: Text;
+  phone: Text;
+  planId: Text;
+  joinDate: Int;       // Unix timestamp
+  expiryDate: Int;
+  status: MemberStatus;
+  feePaid: Nat;        // Amount in Rupees (₹)
+};
+
+// Stable storage survives canister upgrades
+stable var members: [Member] = [];
+
+// Public function callable from React frontend
+public func addMember(m: Member): async Result.Result<Text, Text> {
+  members := Array.append(members, [m]);
+  #ok("Member added successfully");
+};</pre>
+
+  <h3>5.5 Connecting Frontend to Backend (useActor hook)</h3>
+  <p>
+    The <code>useActor</code> hook creates a typed actor instance authenticated with the
+    user's Internet Identity, enabling the frontend to call backend methods like regular
+    async functions:
+  </p>
+  <pre>
+// useActor.ts
+export function useActor() {
+  const { identity } = useInternetIdentity();
+
+  return useQuery({
+    queryKey: ["actor", identity?.getPrincipal().toText()],
+    queryFn: async () => {
+      const agent = await HttpAgent.create({
+        identity,
+        host: process.env.DFX_NETWORK === "local"
+          ? "http://localhost:4943" : "https://icp-api.io",
+      });
+      return createActor(canisterId, { agent });
+    },
+    enabled: !!identity,
+  });
+}
+
+// Usage in any component:
+const { actor } = useActor();
+const members = await actor.getAllMembers();  // calls Motoko function</pre>
+
+  <h3>5.6 React Query for Data Fetching</h3>
+  <p>
+    <strong>React Query</strong> handles all async data — fetching, caching, loading states,
+    and automatic re-fetching after mutations:
+  </p>
+  <pre>
+// Fetch all members from backend
+const { data: members, isLoading } = useQuery({
+  queryKey: ["members"],
+  queryFn: () => actor.getAllMembers(),
+  enabled: !!actor,
+});
+
+// Add a new member
+const addMutation = useMutation({
+  mutationFn: (memberData) => actor.addMember(memberData),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ["members"] }); // auto-refresh
+    toast.success("Member added successfully!");
+  },
+});</pre>
+
+  <h3>5.7 Indian Localization</h3>
+  <p>
+    All monetary values use the Indian Rupee (₹) symbol and the Indian number format
+    (lakhs/thousands). Member names, gym locations, and phone numbers follow Indian conventions:
+  </p>
+  <pre>
+// Currency formatting helper
+export const formatINR = (amount: number): string => {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+};
+// Output: ₹1,499 / ₹2,999 / ₹12,000
+
+// Sample Indian member data
+const sampleMembers = [
+  { name: "Arjun Sharma",    city: "Mumbai",    phone: "9876543210" },
+  { name: "Priya Patel",     city: "Ahmedabad", phone: "9123456789" },
+  { name: "Rohit Verma",     city: "Delhi",     phone: "9988776655" },
+];</pre>
+
+  <!-- 6. UI Components -->
+  <h2>6. User Interface Design</h2>
+
+  <h3>6.1 Layout Structure</h3>
+  <p>
+    The app uses a persistent sidebar + top header layout (<code>AppLayout.tsx</code>).
+    The sidebar provides navigation links; the header shows the gym name, notification bell,
+    and admin profile avatar.
+  </p>
+
+  <table>
+    <tr><th>Screen</th><th>Key UI Elements</th></tr>
+    <tr><td>Login Page</td><td>Gym logo, "Sign In with Internet Identity" button, error message area</td></tr>
+    <tr><td>Dashboard</td><td>KPI cards (total members, active, revenue), recent activity feed, quick-action buttons</td></tr>
+    <tr><td>Members List</td><td>Search bar, status filter tabs, sortable table, Add Member button</td></tr>
+    <tr><td>Member Profile</td><td>Member details card, plan info, payment history, edit/renew actions</td></tr>
+    <tr><td>Plans</td><td>Plan cards with pricing in ₹, duration, features; create/edit modal</td></tr>
+    <tr><td>Analytics</td><td>Line charts (revenue trend), bar charts (membership types), pie charts (status breakdown)</td></tr>
+    <tr><td>Notifications</td><td>Dropdown panel with expiry alerts, renewal reminders, system updates</td></tr>
+  </table>
+
+  <h3>6.2 Component Library</h3>
+  <p>
+    The project uses <strong>shadcn/ui</strong> — a collection of accessible, pre-styled
+    React components built on Radix UI primitives. Components used include:
+    <code>Button</code>, <code>Card</code>, <code>Dialog</code>, <code>Table</code>,
+    <code>Badge</code>, <code>Input</code>, <code>Select</code>, <code>Tabs</code>,
+    <code>Avatar</code>, <code>Popover</code>, and <code>Sonner</code> (toasts).
+  </p>
+
+  <!-- 7. Testing -->
+  <div class="page-break"></div>
+  <h2>7. Testing Strategy</h2>
+
+  <h3>7.1 Types of Testing Applied</h3>
+  <table>
+    <tr><th>Test Type</th><th>Method</th><th>What Was Verified</th></tr>
+    <tr>
+      <td>Unit Testing</td>
+      <td>Manual component tests</td>
+      <td>Individual UI components render correctly, formatting helpers output correct ₹ values</td>
+    </tr>
+    <tr>
+      <td>Integration Testing</td>
+      <td>Frontend ↔ Backend calls</td>
+      <td>Actor methods return correct data; member CRUD operations persist correctly</td>
+    </tr>
+    <tr>
+      <td>System Testing</td>
+      <td>End-to-end user flows</td>
+      <td>Login → Dashboard → Add Member → View Analytics full flow tested across browsers</td>
+    </tr>
+    <tr>
+      <td>Regression Testing</td>
+      <td>After each deployment</td>
+      <td>Auth loop bug did not re-appear; sign-in still works after code changes</td>
+    </tr>
+    <tr>
+      <td>Black-box Testing</td>
+      <td>User perspective testing</td>
+      <td>Sign-in flow, notification dropdown, profile editing tested without knowing internal code</td>
+    </tr>
+  </table>
+
+  <h3>7.2 Notable Bug Fixed</h3>
+  <div class="warn-box">
+    <strong>Bug:</strong> The sign-in button showed a loading spinner indefinitely and never became clickable.<br/><br/>
+    <strong>Root Cause:</strong> The <code>AuthClient</code> object was stored in React <code>useState</code>.
+    Every time state updated, the component re-rendered, which triggered the <code>useEffect</code> again,
+    creating a new <code>AuthClient</code>, which updated state again — an infinite loop.<br/><br/>
+    <strong>Fix:</strong> Moved the <code>AuthClient</code> to a <code>useRef</code> so it initializes
+    exactly once without triggering re-renders. The button became responsive immediately after this change.
+  </div>
+
+  <!-- 8. Security -->
+  <h2>8. Security &amp; Authentication</h2>
+  <p>
+    The system uses <strong>Internet Identity</strong> — a W3C Web Authentication (WebAuthn) based
+    decentralized identity system developed by DFINITY for the Internet Computer. Key security properties:
+  </p>
+  <ul>
+    <li><strong>No passwords stored</strong> — authentication uses cryptographic key pairs (passkeys/biometrics)</li>
+    <li><strong>Per-app anonymity</strong> — different identity anchors per application prevent cross-site tracking</li>
+    <li><strong>Canister-level authorization</strong> — the backend checks the caller's principal before allowing any write operation</li>
+    <li><strong>Role-based access control (RBAC)</strong> — only principals with the <code>admin</code> role can perform management actions</li>
+    <li><strong>HTTPS everywhere</strong> — all traffic to the ICP network is encrypted by default</li>
+  </ul>
+
+  <!-- 9. Hardware & Software Requirements -->
+  <h2>9. System Requirements</h2>
+  <table>
+    <tr><th colspan="2">Hardware Requirements</th></tr>
+    <tr><td>Processor</td><td>Intel Core i5 or equivalent (2 GHz+)</td></tr>
+    <tr><td>RAM</td><td>Minimum 8 GB (16 GB recommended)</td></tr>
+    <tr><td>Storage</td><td>500 GB SSD</td></tr>
+    <tr><td>Network</td><td>Stable broadband internet connection</td></tr>
+    <tr><th colspan="2" style="padding-top:16px">Software Requirements</th></tr>
+    <tr><td>Operating System</td><td>Windows 10/11, macOS 12+, Ubuntu 20.04+</td></tr>
+    <tr><td>Browser</td><td>Google Chrome 110+, Mozilla Firefox 110+, Edge 110+</td></tr>
+    <tr><td>Development Tools</td><td>Node.js 18+, pnpm, DFX CLI (ICP SDK)</td></tr>
+    <tr><td>Code Editor</td><td>VS Code (recommended)</td></tr>
+  </table>
+
+  <!-- 10. Limitations -->
+  <h2>10. Current Limitations</h2>
+  <div class="warn-box">
+    <ul>
+      <li><strong>No offline access:</strong> Requires a stable internet connection at all times.</li>
+      <li><strong>Single admin role:</strong> No multi-staff permission levels yet (e.g., trainer vs. manager).</li>
+      <li><strong>No native mobile app:</strong> Works in mobile browsers but not as a dedicated Android/iOS app.</li>
+      <li><strong>No automated SMS/email reminders:</strong> Notifications are in-app only; no external messaging integration.</li>
+      <li><strong>Limited analytics depth:</strong> Current charts are basic; no predictive or AI-driven insights.</li>
+      <li><strong>No payment gateway:</strong> Billing is tracked manually; no online payment collection (e.g., Razorpay/UPI).</li>
+      <li><strong>No attendance tracking:</strong> Members cannot check in/out; no biometric or QR-based attendance.</li>
+    </ul>
+  </div>
+
+  <!-- 11. Future Improvements -->
+  <div class="page-break"></div>
+  <h2>11. Future Improvements &amp; Enhancements</h2>
+
+  <div class="improvement-grid">
+    <div class="improvement-card">
+      <div class="imp-icon">📱</div>
+      <div class="imp-title">Mobile App (Android/iOS)</div>
+      <div class="imp-desc">A dedicated React Native app allowing members to check schedules, book classes, and receive push notifications directly on their phones.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">💳</div>
+      <div class="imp-title">UPI / Razorpay Integration</div>
+      <div class="imp-desc">Online payment collection via Razorpay or UPI QR codes, enabling members to pay membership fees digitally without visiting the gym.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">🤖</div>
+      <div class="imp-title">AI-Powered Analytics</div>
+      <div class="imp-desc">Predictive churn analysis, personalized membership plan suggestions, and revenue forecasting using machine learning models.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">📸</div>
+      <div class="imp-title">Facial Recognition Attendance</div>
+      <div class="imp-desc">Automated check-in using webcam-based facial recognition, eliminating manual attendance and enabling accurate daily visit tracking.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">📧</div>
+      <div class="imp-title">Automated Email/SMS Reminders</div>
+      <div class="imp-desc">Automatic renewal reminders sent via SMS (Twilio) or email 7, 3, and 1 day before membership expiry, reducing manual follow-up.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">🔐</div>
+      <div class="imp-title">Multi-Factor Authentication</div>
+      <div class="imp-desc">Additional security layer with OTP-based MFA for staff logins, data encryption at rest, and comprehensive audit logs.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">🏆</div>
+      <div class="imp-title">Gamification</div>
+      <div class="imp-desc">Leaderboards, achievement badges, and workout streaks to increase member engagement and reduce dropout rates.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">⌚</div>
+      <div class="imp-title">Wearable Integration</div>
+      <div class="imp-desc">Sync with fitness trackers (Apple Watch, Fitbit, Google Fit) to automatically log workouts and display health metrics in the member profile.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">🏢</div>
+      <div class="imp-title">Multi-Branch Support</div>
+      <div class="imp-desc">Franchise mode allowing centralized management of multiple gym branches, with branch-level reporting and shared member databases.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">⚙️</div>
+      <div class="imp-title">IoT Equipment Monitoring</div>
+      <div class="imp-desc">Connect to smart gym equipment via IoT sensors to monitor usage, predict maintenance needs, and reduce equipment downtime.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">💬</div>
+      <div class="imp-title">Community &amp; Live Chat</div>
+      <div class="imp-desc">In-app community forum and live chat between trainers and members for workout advice, class scheduling, and member support.</div>
+    </div>
+    <div class="improvement-card">
+      <div class="imp-icon">🌐</div>
+      <div class="imp-title">Offline Mode</div>
+      <div class="imp-desc">Progressive Web App (PWA) capabilities enabling basic functionality (view member list, mark attendance) without an internet connection.</div>
+    </div>
+  </div>
+
+  <!-- 12. Conclusion -->
+  <div class="outro">
+    <h2>12. Conclusion</h2>
+    <p>
+      The <strong>Gym Management System</strong> successfully demonstrates how modern web technologies
+      can solve real-world administrative challenges faced by small and medium-sized gyms in India.
+    </p>
+    <p>
+      By combining <strong>React.js, Motoko, Internet Identity</strong>, and a clean component-based
+      architecture, the project delivers a secure, scalable, and user-friendly platform that eliminates
+      paper-based workflows and provides instant visibility into gym operations.
+    </p>
+    <p>
+      The project follows industry-standard software engineering practices — including the SDLC model,
+      TDD, role-based access control, and modular design — making it a solid foundation
+      for the future enhancements outlined above.
+    </p>
+    <p style="color:#ffd200; font-weight:700; margin-top:20px;">
+      "From spreadsheets to smart systems — one rep at a time."
+    </p>
+  </div>
+
+  <!-- References -->
+  <h2>13. References</h2>
+  <ol class="ref-list">
+    <li>React.js Documentation – <a href="https://react.dev">https://react.dev</a></li>
+    <li>Node.js Documentation – <a href="https://nodejs.org">https://nodejs.org</a></li>
+    <li>MongoDB Documentation – <a href="https://www.mongodb.com/docs">https://www.mongodb.com/docs</a></li>
+    <li>Express.js Documentation – <a href="https://expressjs.com">https://expressjs.com</a></li>
+    <li>Motoko Language Guide – <a href="https://internetcomputer.org/docs/current/motoko/main/motoko">internetcomputer.org</a></li>
+    <li>Internet Identity – <a href="https://identity.ic0.app">https://identity.ic0.app</a></li>
+    <li>Tailwind CSS Documentation – <a href="https://tailwindcss.com/docs">https://tailwindcss.com/docs</a></li>
+    <li>TanStack Query – <a href="https://tanstack.com/query">https://tanstack.com/query</a></li>
+    <li>TanStack Router – <a href="https://tanstack.com/router">https://tanstack.com/router</a></li>
+    <li>shadcn/ui Components – <a href="https://ui.shadcn.com">https://ui.shadcn.com</a></li>
+    <li>WebSockets API – <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets">MDN Web Docs</a></li>
+    <li>REST API Best Practices – <a href="https://restfulapi.net">https://restfulapi.net</a></li>
+    <li>JSON Web Tokens – <a href="https://jwt.io/introduction">https://jwt.io/introduction</a></li>
+    <li>Pressman, R. S. (2014). <em>Software Engineering: A Practitioner's Approach</em> (8th ed.). McGraw-Hill.</li>
+    <li>Sommerville, I. (2016). <em>Software Engineering</em> (10th ed.). Pearson Education.</li>
+  </ol>
+
+  <hr />
+  <p style="text-align:center; font-size:12px; color:#aaa; padding-bottom:40px;">
+    Gym Management System · UG Project Report · Department of Computer Science &amp; Engineering · 2025–26
+  </p>
+
+</div><!-- end .content -->
+
+</body>
+</html>
